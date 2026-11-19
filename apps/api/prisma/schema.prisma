@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrgPlan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum UserRole {
+  COMPANY_ADMIN
+  INSTITUTE_ADMIN
+  TEACHER
+}
+
+enum InstituteStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum QuestionType {
+  MCQ
+  MSQ
+  TRUE_FALSE
+  FILL_BLANK
+  SHORT_ANSWER
+  ESSAY
+  CODING
+  DRAG_DROP
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADING
+  GRADED
+  FLAGGED
+}
+
+model Organization {
+  id             String          @id @default(uuid())
+  name           String
+  slug           String          @unique
+  plan           OrgPlan         @default(FREE)
+  status         InstituteStatus @default(PENDING)
+  maxTeachers    Int             @default(5)
+  maxTests       Int             @default(10)
+  planExpiresAt  DateTime?
+  onboardedAt    DateTime?
+  phone          String?
+  address        String?
+  logoUrl        String?
+  brandingConfig Json?
+  customDomain   String?
+  createdAt      DateTime        @default(now())
+  users          User[]
+  tests          Test[]
+  questionBanks  QuestionBank[]
+  students       Student[]
+  invoices       Invoice[]
+
+  @@index([status])
+}
+
+model CompanyAdmin {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  isSuperAdmin Boolean    @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  auditLogs    AuditLog[]
+}
+
+model User {
+  id           String       @id @default(uuid())
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id])
+  email        String       @unique
+  passwordHash String?
+  role         UserRole
+  profile      Json?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  testsCreated Test[]
+  auditLogs    AuditLog[]
+
+  @@index([orgId])
+  @@index([email])
+  @@index([orgId, role])
+}
+
+model Student {
+  id         String       @id @default(uuid())
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id])
+  name       String
+  email      String
+  rollNumber String?
+  phone      String?
+  metadata   Json?
+  createdAt  DateTime     @default(now())
+  attempts   Attempt[]
+
+  @@unique([orgId, email])
+  @@index([orgId])
+}
+
+model Test {
+  id                  String       @id @default(uuid())
+  orgId               String
+  org                 Organization @relation(fields: [orgId], references: [id])
+  title               String
+  description         String?
+  instructions        String?
+  timeLimitMinutes    Int?
+  shuffleQuestions    Boolean      @default(false)
+  shuffleOptions      Boolean      @default(false)
+  startTime           DateTime?
+  endTime             DateTime?
+  maxAttempts         Int          @default(1)
+  passingScore        Float?
+  negativeMarking     Boolean      @default(false)
+  antiCheatConfig     Json?
+  isPublished         Boolean      @default(false)
+  isDeleted           Boolean      @default(false)
+  createdById         String?
+  createdByUserId     String?
+  createdBy           User?        @relation(fields: [createdByUserId], references: [id])
+  showResultToStudent Boolean      @default(true)
+  accessCode          String?
+  studentFields       Json?
+  sections            Section[]
+  attempts            Attempt[]
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@unique([accessCode])
+  @@index([orgId])
+  @@index([orgId, isPublished])
+  @@index([createdByUserId])
+}
+
+model Section {
+  id        String     @id @default(uuid())
+  testId    String
+  test      Test       @relation(fields: [testId], references: [id], onDelete: Cascade)
+  title     String
+  order     Int
+  questions Question[]
+
+  @@index([testId])
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  sectionId     String
+  section       Section      @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  type          QuestionType
+  content       Json
+  options       Json?
+  correctAnswer Json?
+  marks         Float        @default(1)
+  negativeMarks Float        @default(0)
+  difficulty    Int          @default(1)
+  mediaUrls     String[]
+  explanation   String?
+  order         Int
+  answers       Answer[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([sectionId])
+}
+
+model QuestionBank {
+  id    String       @id @default(uuid())
+  orgId String
+  org   Organization @relation(fields: [orgId], references: [id])
+  name  String
+  tags  String[]
+
+  @@index([orgId])
+}
+
+model Attempt {
+  id          String         @id @default(uuid())
+  testId      String
+  test        Test           @relation(fields: [testId], references: [id])
+  studentId   String
+  student     Student        @relation(fields: [studentId], references: [id])
+  riskScore   Int            @default(0)
+  status      AttemptStatus  @default(IN_PROGRESS)
+  startedAt   DateTime       @default(now())
+  submittedAt DateTime?
+  totalScore  Float?
+  percentage  Float?
+  passed      Boolean?
+  ipAddress   String?
+  deviceInfo  Json?
+  flags       Json?
+  answers     Answer[]
+  events      ProctorEvent[]
+  certificate Certificate?
+
+  @@index([testId])
+  @@index([studentId])
+  @@index([testId, studentId])
+  @@index([status])
+}
+
+model Answer {
+  id           String    @id @default(uuid())
+  attemptId    String
+  attempt      Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question  @relation(fields: [questionId], references: [id])
+  response     Json
+  isCorrect    Boolean?
+  marksAwarded Float?
+  timeTaken    Int?
+  gradedAt     DateTime?
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+}
+
+model ProctorEvent {
+  id        String   @id @default(uuid())
+  attemptId String
+  attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type      String
+  severity  String?
+  data      Json?
+  timestamp DateTime @default(now())
+
+  @@index([attemptId])
+  @@index([attemptId, type])
+}
+
+model AuditLog {
+  id             String        @id @default(uuid())
+  action         String
+  entity         String
+  entityId       String?
+  performedById  String?
+  performedBy    User?         @relation(fields: [performedById], references: [id])
+  companyAdminId String?
+  companyAdmin   CompanyAdmin? @relation(fields: [companyAdminId], references: [id])
+  metadata       Json?
+  ipAddress      String?
+  createdAt      DateTime      @default(now())
+
+  @@index([entity, entityId])
+  @@index([performedById])
+  @@index([companyAdminId])
+  @@index([createdAt])
+}
+
+model Invoice {
+  id        String       @id @default(uuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id])
+  amount    Float
+  currency  String       @default("USD")
+  plan      OrgPlan
+  status    String
+  paidAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  @@index([orgId])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Export Jobs
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ExportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum ExportType {
+  RESULTS_EXCEL
+  RESULTS_PDF
+  CERTIFICATE
+}
+
+model Export {
+  id           String       @id @default(uuid())
+  orgId        String
+  testId       String?
+  attemptId    String?
+  type         ExportType
+  status       ExportStatus @default(PENDING)
+  requestedBy  String
+  fileName     String?
+  fileUrl      String?
+  fileSize     Int?
+  errorMessage String?
+  metadata     Json?
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  @@index([orgId])
+  @@index([testId])
+  @@index([requestedBy])
+  @@index([status])
+}
+
+model Certificate {
+  id           String   @id @default(uuid())
+  attemptId    String   @unique
+  attempt      Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  certificateNo String  @unique
+  issuedAt     DateTime @default(now())
+  pdfUrl       String?
+  verificationUrl String?
+  metadata     Json?
+
+  @@index([certificateNo])
+}

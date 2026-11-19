@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+.turbo/
+out/
+build/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.*.example
+
+# Prisma
+apps/api/prisma/migrations/*.sql
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+logs/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+coverage/
+*.lcov
+.nyc_output/
+
+# Docker
+.docker/
+
+# Generated
+apps/api/src/generated/
+
+# Uploads (local dev)
+uploads/
