@@ -3,10 +3,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiClient } from '@/lib/api-client';
-import { Button, Badge, Card, CardContent, CardHeader, CardTitle, Input } from '@examforge/ui';
+import { getUserDisplayName } from '@/lib/user-display';
+import { Button, Badge, Card, CardContent, CardHeader, CardTitle, Input } from '@examora/ui';
 import { toast } from 'sonner';
-import { UserRole } from '@examforge/shared-types';
-import type { User } from '@examforge/shared-types';
+import { UserRole } from '@examora/shared-types';
+import type { User } from '@examora/shared-types';
 import { Trash2 } from 'lucide-react';
 
 interface PaginatedUsers { data: User[]; total: number }
@@ -42,7 +43,7 @@ export default function MembersPage() {
           {(data?.data ?? []).map((user: User) => (
             <div key={user.id} className="flex items-center justify-between py-3 gap-3">
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">{(user.profile as Record<string,string> | null)?.['name'] ?? user.email}</p>
+                <p className="font-medium text-sm truncate">{getUserDisplayName(user, user.email)}</p>
                 <p className="text-xs text-muted-foreground truncate">{user.email}</p>
               </div>
               <div className="flex items-center gap-2">

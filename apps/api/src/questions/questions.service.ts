@@ -91,7 +91,7 @@ export class QuestionsService {
 
   async addMediaUrl(id: string, url: string, user: User) {
     this.assertCanManage(user);
-    const question = await this.findOne(id, user.orgId);
+    await this.findOne(id, user.orgId);
     return this.prisma.question.update({
       where: { id },
       data: { mediaUrls: { push: url } },

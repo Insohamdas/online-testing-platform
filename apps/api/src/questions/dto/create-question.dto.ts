@@ -8,9 +8,30 @@ import {
   IsArray,
   IsString,
   IsUrl,
+  IsBoolean,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QuestionType } from '../../generated/prisma';
+
+export class QuestionOptionDto {
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @IsOptional()
+  @IsString()
+  text?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isCorrect?: boolean;
+
+  @IsOptional()
+  @IsString()
+  explanation?: string;
+}
 
 export class CreateQuestionDto {
   @ApiProperty({ enum: QuestionType })
@@ -21,10 +42,12 @@ export class CreateQuestionDto {
   @IsObject()
   content: Record<string, unknown>;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ type: [QuestionOptionDto] })
   @IsOptional()
   @IsArray()
-  options?: Record<string, unknown>[];
+  @ValidateNested({ each: true })
+  @Type(() => QuestionOptionDto)
+  options?: QuestionOptionDto[];
 
   @ApiPropertyOptional()
   @IsOptional()

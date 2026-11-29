@@ -234,7 +234,6 @@ export class AnalyticsService {
         if (correctPercentage >= 70) difficulty = 'easy';
         else if (correctPercentage < 40) difficulty = 'hard';
 
-        const content = q.content as { text?: string } | null;
         questionHeatmap.push({
           questionId: q.id,
           order: q.order,
@@ -277,7 +276,7 @@ export class AnalyticsService {
     if (scores.length === 0) return 0;
     const sorted = [...scores].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 !== 0 ? sorted[mid]! : ((sorted[mid - 1]! + sorted[mid]!) / 2);
+    return sorted.length % 2 !== 0 ? sorted[mid] : ((sorted[mid - 1] + sorted[mid]) / 2);
   }
 
   private calculateStdDev(scores: number[]): number {
@@ -357,8 +356,8 @@ export class AnalyticsService {
     };
   }
 
-  private buildDistribution(scores: number[]): Array<{ range: string; count: number }> {
-    const buckets: Array<{ range: string; count: number }> = [];
+  private buildDistribution(scores: number[]): { range: string; count: number }[] {
+    const buckets: { range: string; count: number }[] = [];
     for (let i = 0; i < 10; i++) {
       const min = i * 10;
       const max = min + 10;
@@ -371,15 +370,15 @@ export class AnalyticsService {
   }
 
   private buildActivityData(
-    attempts: Array<{ startedAt: Date }>,
+    attempts: { startedAt: Date }[],
     days: number,
     now: Date,
-  ): Array<{ date: string; attempts: number }> {
-    const result: Array<{ date: string; attempts: number }> = [];
+  ): { date: string; attempts: number }[] {
+    const result: { date: string; attempts: number }[] = [];
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0]!;
+      const dateStr = d.toISOString().split('T')[0];
       const count = attempts.filter((a) => {
         const aDate = a.startedAt.toISOString().split('T')[0];
         return aDate === dateStr;

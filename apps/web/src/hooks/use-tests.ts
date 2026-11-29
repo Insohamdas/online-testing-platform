@@ -2,8 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { toast } from 'sonner';
-import type { Test, CreateTestRequest } from '@examforge/shared-types';
+import type { Test, CreateTestRequest } from '@examora/shared-types';
 
 interface PaginatedTests {
   data: Test[];
@@ -49,7 +50,7 @@ export function useCreateTest() {
       void qc.invalidateQueries({ queryKey: ['tests'] });
       toast.success('Test created');
     },
-    onError: () => toast.error('Failed to create test'),
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to create test')),
   });
 }
 
@@ -65,7 +66,7 @@ export function usePublishTest() {
       void qc.invalidateQueries({ queryKey: ['tests'] });
       toast.success('Test published!');
     },
-    onError: () => toast.error('Publish failed'),
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Publish failed')),
   });
 }
 
@@ -77,6 +78,6 @@ export function useDeleteTest() {
       void qc.invalidateQueries({ queryKey: ['tests'] });
       toast.success('Test deleted');
     },
-    onError: () => toast.error('Delete failed'),
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Delete failed')),
   });
 }

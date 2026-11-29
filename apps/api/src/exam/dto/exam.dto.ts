@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsOptional, IsNumber, IsObject } from 'class-validator';
+import { IsString, IsEmail, IsOptional, IsNumber, IsObject, Allow } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterStudentDto {
@@ -32,6 +32,7 @@ export class SaveAnswerDto {
   questionId: string;
 
   @ApiProperty({ description: 'The answer value (format depends on question type)' })
+  @Allow()
   answer: unknown;
 
   @ApiPropertyOptional({ example: 30, description: 'Time taken in seconds' })

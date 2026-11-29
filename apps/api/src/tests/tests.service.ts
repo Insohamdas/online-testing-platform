@@ -14,11 +14,13 @@ export class TestsService {
 
   async create(dto: CreateTestDto, user: User) {
     this.assertCanManageTests(user);
+    const accessCode = await this.generateUniqueAccessCode();
     return this.prisma.test.create({
       data: {
         orgId: user.orgId,
         createdById: user.id,
         createdByUserId: user.id,
+        accessCode,
         title: dto.title,
         description: dto.description,
         instructions: dto.instructions,
@@ -114,7 +116,8 @@ export class TestsService {
       where: { section: { testId: id } },
     });
     if (questionCount === 0) throw new BadRequestException('Cannot publish a test with no questions');
-    return this.prisma.test.update({ where: { id }, data: { isPublished: true } });
+    const accessCode = test.accessCode ?? (await this.generateUniqueAccessCode());
+    return this.prisma.test.update({ where: { id }, data: { isPublished: true, accessCode } });
   }
 
   async softDelete(id: string, user: User) {
@@ -126,36 +129,68 @@ export class TestsService {
   async duplicate(id: string, user: User) {
     this.assertCanManageTests(user);
     const original = await this.findOne(id, user);
-    const { id: _id, createdAt: _c, updatedAt: _u, isPublished: _p, isDeleted: _d, createdBy: _cb, sections, ...testData } = original;
+    const accessCode = await this.generateUniqueAccessCode();
     const newTest = await this.prisma.test.create({
       data: {
-        ...testData,
+        orgId: original.orgId,
+        createdById: user.id,
         createdByUserId: user.id,
+        accessCode,
         title: `${original.title} (Copy)`,
+        description: original.description,
+        instructions: original.instructions,
+        timeLimitMinutes: original.timeLimitMinutes,
+        shuffleQuestions: original.shuffleQuestions,
+        shuffleOptions: original.shuffleOptions,
+        startTime: original.startTime,
+        endTime: original.endTime,
+        maxAttempts: original.maxAttempts,
+        passingScore: original.passingScore,
+        negativeMarking: original.negativeMarking,
+        showResultToStudent: original.showResultToStudent,
         isPublished: false,
-        antiCheatConfig: testData.antiCheatConfig === null ? undefined : (testData.antiCheatConfig as Prisma.InputJsonValue),
-        studentFields: testData.studentFields === null ? undefined : (testData.studentFields as Prisma.InputJsonValue),
+        antiCheatConfig:
+          original.antiCheatConfig === null ? undefined : (original.antiCheatConfig as Prisma.InputJsonValue),
+        studentFields:
+          original.studentFields === null ? undefined : (original.studentFields as Prisma.InputJsonValue),
       },
     });
-    for (const section of sections) {
+    for (const section of original.sections) {
       const newSection = await this.prisma.section.create({
         data: { testId: newTest.id, title: section.title, order: section.order },
       });
       for (const q of section.questions) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { id: _qid, createdAt: _qc, updatedAt: _qu, sectionId: _qs, answers: _qa, ...qData } = q as typeof q & { answers: unknown[] };
         await this.prisma.question.create({
           data: {
-            ...qData,
             sectionId: newSection.id,
-            content: qData.content as Prisma.InputJsonValue,
-            options: qData.options === null ? undefined : (qData.options as Prisma.InputJsonValue),
-            correctAnswer: qData.correctAnswer === null ? undefined : (qData.correctAnswer as Prisma.InputJsonValue),
+            type: q.type,
+            marks: q.marks,
+            negativeMarks: q.negativeMarks,
+            difficulty: q.difficulty,
+            mediaUrls: q.mediaUrls,
+            explanation: q.explanation,
+            order: q.order,
+            content: q.content as Prisma.InputJsonValue,
+            options: q.options === null ? undefined : (q.options as Prisma.InputJsonValue),
+            correctAnswer: q.correctAnswer === null ? undefined : (q.correctAnswer as Prisma.InputJsonValue),
           },
         });
       }
     }
     return newTest;
+  }
+
+  private async generateUniqueAccessCode(): Promise<string> {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let attempt = 0; attempt < 20; attempt++) {
+      let code = '';
+      for (let i = 0; i < 8; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const existing = await this.prisma.test.findFirst({ where: { accessCode: code } });
+      if (!existing) return code;
+    }
+    throw new Error('Failed to generate unique access code');
   }
 
   private assertCanManageTests(user: User): void {

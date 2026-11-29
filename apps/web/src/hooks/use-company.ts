@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { companyApiClient } from '@/lib/company-api-client';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { useCompanyAuthStore } from '@/store/company-auth-store';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -40,7 +41,7 @@ interface DashboardStats {
   totalTests: number;
   totalStudents: number;
   totalAttempts: number;
-  recentActivity: Array<{ date: string; count: number }>;
+  recentActivity: { date: string; count: number }[];
   institutesByPlan: Record<string, number>;
 }
 
@@ -60,12 +61,7 @@ export function useCompanyLogin() {
       toast.success('Welcome back!');
       router.push('/company/dashboard');
     },
-    onError: (err: unknown) => {
-      const msg =
-        (err as { response?: { data?: { message?: string } } }).response?.data?.message ??
-        'Login failed';
-      toast.error(msg);
-    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Login failed')),
   });
 }
 
@@ -131,12 +127,7 @@ export function useCreateInstitute() {
       void qc.invalidateQueries({ queryKey: ['company', 'dashboard'] });
       toast.success('Institute created!');
     },
-    onError: (err: unknown) => {
-      const msg =
-        (err as { response?: { data?: { message?: string } } }).response?.data?.message ??
-        'Failed to create institute';
-      toast.error(msg);
-    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to create institute')),
   });
 }
 

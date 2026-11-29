@@ -24,9 +24,7 @@ import { ExportType } from '../generated/prisma';
 export class ExportsController {
   constructor(private readonly service: ExportsService) {}
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Excel Export
-  // ─────────────────────────────────────────────────────────────────────────
 
   @Post('tests/:testId/excel')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -35,9 +33,7 @@ export class ExportsController {
     return this.service.exportResultsExcel(testId, user.orgId, user.id);
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // PDF Export
-  // ─────────────────────────────────────────────────────────────────────────
 
   @Post('tests/:testId/pdf')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -46,9 +42,7 @@ export class ExportsController {
     return this.service.exportResultsPdf(testId, user.orgId, user.id);
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Certificate Generation
-  // ─────────────────────────────────────────────────────────────────────────
 
   @Post('attempts/:attemptId/certificate')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -57,9 +51,7 @@ export class ExportsController {
     return this.service.generateCertificate(attemptId, user.orgId, user.id);
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Export Status & List
-  // ─────────────────────────────────────────────────────────────────────────
 
   @Get(':exportId/status')
   @ApiOperation({ summary: 'Get export job status' })
@@ -85,9 +77,7 @@ export class ExportsController {
     });
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Local File Download (fallback when S3 not configured)
-  // ─────────────────────────────────────────────────────────────────────────
 
   @Get('download/*')
   @Public()
@@ -118,9 +108,7 @@ export class ExportsController {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Certificate Verification (public endpoint)
-// ─────────────────────────────────────────────────────────────────────────────
 
 @ApiTags('verify')
 @Controller({ path: 'verify', version: '1' })

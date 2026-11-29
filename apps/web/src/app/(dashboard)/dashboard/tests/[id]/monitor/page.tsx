@@ -2,8 +2,8 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import { Button, Badge, Card, CardContent } from '@examforge/ui';
-import { cn } from '@examforge/ui';
+import { Button, Badge, Card, CardContent } from '@examora/ui';
+import { cn } from '@examora/ui';
 import {
   ShieldAlert,
   ArrowLeft,
@@ -21,7 +21,7 @@ import {
   type RiskScore,
 } from '@/hooks/use-proctoring-socket';
 
-// ── Types ─────────────────────────────────────────────────────
+// Types
 
 interface CandidateRow {
   attemptId: string;
@@ -43,7 +43,7 @@ interface FlaggedAttempt {
   status: string;
 }
 
-// ── Risk Level Badge ──────────────────────────────────────────
+// Risk Level Badge
 
 function RiskBadge({ score }: { score: RiskScore }) {
   const colorMap: Record<string, string> = {
@@ -60,7 +60,7 @@ function RiskBadge({ score }: { score: RiskScore }) {
   );
 }
 
-// ── Event Type Badge ──────────────────────────────────────────
+// Event Type Badge
 
 function EventBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
@@ -81,7 +81,7 @@ function EventBadge({ type }: { type: string }) {
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────
+// Main Page
 
 export default function MonitorPage() {
   const { id: testId } = useParams<{ id: string }>();
@@ -135,8 +135,7 @@ export default function MonitorPage() {
     const loadData = async () => {
       setLoading(true);
       try {
-        // Get test info
-        const { data: testData } = await apiClient.get(`/tests/${testId}`);
+        const { data: testData } = await apiClient.get<{ data: { title?: string } }>(`/tests/${testId}`);
         setTestTitle(testData.data?.title ?? 'Unknown Test');
 
         // Get flagged attempts
@@ -174,8 +173,10 @@ export default function MonitorPage() {
   // Load events for a selected attempt
   const loadAttemptEvents = useCallback(async (attemptId: string) => {
     try {
-      const { data } = await apiClient.get(`/proctoring/attempts/${attemptId}/events`);
-      const events = (data.data ?? []) as Array<{ type: string; timestamp: string; data: unknown }>;
+      const { data } = await apiClient.get<{
+        data: { type: string; timestamp: string; data: unknown }[];
+      }>(`/proctoring/attempts/${attemptId}/events`);
+      const events = data.data ?? [];
       setCandidates((prev) => {
         const next = new Map(prev);
         const existing = next.get(attemptId);

@@ -231,9 +231,9 @@ export class CompanyDashboardService {
   }
 
   private groupByDate(
-    items: Array<{ date: Date; count: number }>,
+    items: { date: Date; count: number }[],
     days: number,
-  ): Array<{ date: string; count: number }> {
+  ): { date: string; count: number }[] {
     const result = new Map<string, number>();
     const now = new Date();
 
@@ -241,12 +241,12 @@ export class CompanyDashboardService {
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      result.set(d.toISOString().split('T')[0]!, 0);
+      result.set(d.toISOString().split('T')[0], 0);
     }
 
     // Fill in actual counts
     for (const item of items) {
-      const dateStr = item.date.toISOString().split('T')[0]!;
+      const dateStr = item.date.toISOString().split('T')[0];
       if (result.has(dateStr)) {
         result.set(dateStr, (result.get(dateStr) ?? 0) + item.count);
       }

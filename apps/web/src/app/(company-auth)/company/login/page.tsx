@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Input, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examforge/ui';
+import { Button, Input, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examora/ui';
 import { useCompanyLogin } from '@/hooks/use-company';
 
 const loginSchema = z.object({

@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
-import { Button } from '@examforge/ui';
-import { Badge } from '@examforge/ui';
-import { cn } from '@examforge/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
+import { Button } from '@examora/ui';
+import { Badge } from '@examora/ui';
+import { cn } from '@examora/ui';
 import { FileText, Users, TrendingUp, Award, Plus, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
-import { formatDate } from '@examforge/ui';
-import type { Test } from '@examforge/shared-types';
+import { getUserDisplayName } from '@/lib/user-display';
+import { formatDate } from '@examora/ui';
+import type { Test } from '@examora/shared-types';
 
 interface OrgOverview {
   totalTests: number;
@@ -18,7 +19,7 @@ interface OrgOverview {
   totalAttempts: number;
   passRate: number;
   avgScore: number;
-  activityLast30Days: Array<{ date: string; attempts: number }>;
+  activityLast30Days: { date: string; attempts: number }[];
 }
 
 interface PaginatedTests { data: Test[]; total: number }
@@ -47,8 +48,7 @@ export default function DashboardPage() {
     { label: 'Pass Rate', value: `${overview?.passRate ?? 0}%`, icon: Award, color: 'text-amber-600' },
   ];
 
-  const profile = user?.profile as Record<string, string> | null;
-  const displayName = profile?.['name'] ?? user?.email?.split('@')[0] ?? 'there';
+  const displayName = getUserDisplayName(user, 'there');
 
   return (
     <div className="space-y-6">

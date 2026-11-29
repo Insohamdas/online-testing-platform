@@ -4,38 +4,53 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Input, Textarea, Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Button, Input, Textarea, Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 import { useCreateTest } from '@/hooks/use-tests';
+import { apiClient } from '@/lib/api-client';
+
+const optionalNumber = (min: number, max: number, label: string) =>
+  z.preprocess(
+    (val) => (val === '' || val === null || val === undefined || Number.isNaN(val) ? undefined : Number(val)),
+    z.number().int().min(min, `${label} must be at least ${min}`).max(max, `${label} must be at most ${max}`).optional(),
+  );
 
 const schema = z.object({
-  title: z.string().min(3, 'Title must be at least 3 characters'),
+  title: z.string().trim().min(3, 'Title must be at least 3 characters').max(200),
   description: z.string().optional(),
-  timeLimit: z.coerce.number().int().positive().optional().nullable(),
-  passingScore: z.coerce.number().min(0).max(100).optional().nullable(),
-  maxAttempts: z.coerce.number().int().positive().optional().nullable(),
+  timeLimit: optionalNumber(1, 480, 'Time limit'),
+  passingScore: optionalNumber(0, 100, 'Passing score'),
+  maxAttempts: optionalNumber(1, 10, 'Max attempts'),
   instructions: z.string().optional(),
 });
 type CreateTestForm = z.infer<typeof schema>;
 
 export default function NewTestPage() {
   const router = useRouter();
-  const { mutate: createTest, isPending } = useCreateTest();
+  const { mutateAsync: createTest, isPending } = useCreateTest();
   const { register, handleSubmit, formState: { errors } } = useForm<CreateTestForm>({
     resolver: zodResolver(schema),
     defaultValues: { timeLimit: 60, passingScore: 60, maxAttempts: 3 },
   });
 
-  const onSubmit = (data: CreateTestForm) => {
-    createTest({
-      title: data.title,
-      ...(data.description ? { description: data.description } : {}),
-      ...(data.timeLimit != null ? { timeLimitMinutes: data.timeLimit } : {}),
-      ...(data.passingScore != null ? { passingScore: data.passingScore } : {}),
-      ...(data.maxAttempts != null ? { maxAttempts: data.maxAttempts } : {}),
-      ...(data.instructions ? { instructions: data.instructions } : {}),
-    }, {
-      onSuccess: (test) => router.push(`/dashboard/tests/${test.id}/edit`),
-    });
+  const onSubmit = async (data: CreateTestForm) => {
+    try {
+      const test = await createTest({
+        title: data.title,
+        ...(data.description?.trim() ? { description: data.description.trim() } : {}),
+        ...(data.timeLimit !== undefined ? { timeLimitMinutes: data.timeLimit } : {}),
+        ...(data.passingScore !== undefined ? { passingScore: data.passingScore } : {}),
+        ...(data.maxAttempts !== undefined ? { maxAttempts: data.maxAttempts } : {}),
+        ...(data.instructions?.trim() ? { instructions: data.instructions.trim() } : {}),
+      });
+      try {
+        await apiClient.post(`/tests/${test.id}/sections`, { title: 'Section 1', order: 1 });
+      } catch {
+        // User can still add sections on the edit page
+      }
+      router.push(`/dashboard/tests/${test.id}/edit`);
+    } catch {
+      // Handled by useCreateTest onError toast
+    }
   };
 
   return (
@@ -60,15 +75,18 @@ export default function NewTestPage() {
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-1">
                 <label className="text-sm font-medium">Time Limit (min)</label>
-                <Input type="number" {...register('timeLimit')} />
+                <Input type="number" min={1} max={480} {...register('timeLimit')} />
+                {errors.timeLimit && <p className="text-xs text-destructive">{errors.timeLimit.message}</p>}
               </div>
               <div className="space-y-1">
                 <label className="text-sm font-medium">Passing Score (%)</label>
-                <Input type="number" {...register('passingScore')} />
+                <Input type="number" min={0} max={100} {...register('passingScore')} />
+                {errors.passingScore && <p className="text-xs text-destructive">{errors.passingScore.message}</p>}
               </div>
               <div className="space-y-1">
                 <label className="text-sm font-medium">Max Attempts</label>
-                <Input type="number" {...register('maxAttempts')} />
+                <Input type="number" min={1} max={10} {...register('maxAttempts')} />
+                {errors.maxAttempts && <p className="text-xs text-destructive">{errors.maxAttempts.message}</p>}
               </div>
             </div>
             <div className="space-y-1">

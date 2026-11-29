@@ -7,7 +7,7 @@ import { Toaster } from 'sonner';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: { default: 'ExamForge', template: '%s | ExamForge' },
+  title: { default: 'Examora', template: '%s | Examora' },
   description: 'The modern online testing platform for teams and educators.',
 };
 

@@ -98,7 +98,7 @@ export class QuestionsController {
     @CurrentUser() user: User,
   ) {
     // In production: upload to S3, return URL
-    const mockUrl = `https://cdn.examforge.io/media/${id}/${file.originalname}`;
+    const mockUrl = `https://cdn.examora.io/media/${id}/${file.originalname}`;
     return this.service.addMediaUrl(id, mockUrl, user);
   }
 

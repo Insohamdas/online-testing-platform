@@ -3,27 +3,27 @@ version: '3.9'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: examforge_postgres
+    container_name: examora_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-examforge}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-examforge_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-examforge}
+      POSTGRES_USER: ${POSTGRES_USER:-examora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-examora_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-examora}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - '5432:5432'
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-examforge}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-examora}']
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - examforge_net
+      - examora_net
 
   redis:
     image: redis:7-alpine
-    container_name: examforge_redis
+    container_name: examora_redis
     restart: unless-stopped
     command: redis-server --requirepass ${REDIS_PASSWORD:-redis_secret} --save 60 1 --loglevel warning
     volumes:
@@ -36,18 +36,18 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - examforge_net
+      - examora_net
 
   api:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
       target: runner
-    container_name: examforge_api
+    container_name: examora_api
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-examforge}:${POSTGRES_PASSWORD:-examforge_secret}@postgres:5432/${POSTGRES_DB:-examforge}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-examora}:${POSTGRES_PASSWORD:-examora_secret}@postgres:5432/${POSTGRES_DB:-examora}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
       JWT_SECRET: ${JWT_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
@@ -63,7 +63,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASS: ${SMTP_PASS}
-      EMAIL_FROM: ${EMAIL_FROM:-noreply@examforge.io}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@examora.io}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
@@ -77,7 +77,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - examforge_net
+      - examora_net
     command: sh -c "npx prisma migrate deploy && node dist/main"
 
   web:
@@ -88,7 +88,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${BACKEND_URL:-http://localhost:4000}
         NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:4000}
-    container_name: examforge_web
+    container_name: examora_web
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -99,11 +99,11 @@ services:
     depends_on:
       - api
     networks:
-      - examforge_net
+      - examora_net
 
   nginx:
     image: nginx:1.25-alpine
-    container_name: examforge_nginx
+    container_name: examora_nginx
     restart: unless-stopped
     ports:
       - '80:80'
@@ -115,15 +115,15 @@ services:
       - api
       - web
     networks:
-      - examforge_net
+      - examora_net
 
 volumes:
   postgres_data:
-    name: examforge_postgres_data
+    name: examora_postgres_data
   redis_data:
-    name: examforge_redis_data
+    name: examora_redis_data
 
 networks:
-  examforge_net:
-    name: examforge_network
+  examora_net:
+    name: examora_network
     driver: bridge

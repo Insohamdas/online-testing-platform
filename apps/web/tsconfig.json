@@ -20,10 +20,10 @@
       "@/*": [
         "./src/*"
       ],
-      "@examforge/ui": [
+      "@examora/ui": [
         "../../packages/ui/src/index.ts"
       ],
-      "@examforge/shared-types": [
+      "@examora/shared-types": [
         "../../packages/shared-types/src/index.ts"
       ]
     },

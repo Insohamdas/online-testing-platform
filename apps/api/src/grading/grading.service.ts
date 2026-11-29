@@ -36,7 +36,7 @@ export class GradingService {
     answerId: string,
     isCorrect: boolean,
     marksAwarded: number,
-    feedback?: string,
+    _feedback?: string,
   ) {
     const answer = await this.prisma.answer.findUnique({ where: { id: answerId } });
     if (!answer) throw new NotFoundException('Answer not found');

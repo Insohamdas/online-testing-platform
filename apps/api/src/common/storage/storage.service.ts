@@ -21,7 +21,7 @@ export class StorageService {
   private readonly backendUrl: string;
 
   constructor(private readonly config: ConfigService) {
-    this.bucket = config.get<string>('S3_BUCKET') ?? 'examforge-exports';
+    this.bucket = config.get<string>('S3_BUCKET') ?? 'examora-exports';
     this.localExportsDir = path.join(process.cwd(), 'exports');
     this.backendUrl = config.get<string>('BACKEND_URL') ?? 'http://localhost:4000';
 

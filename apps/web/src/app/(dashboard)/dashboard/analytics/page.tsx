@@ -4,9 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 import { useTests } from '@/hooks/use-tests';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, AreaChart, Area } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { ArrowRight, TrendingUp, Users, FileText, Target, type LucideIcon } from 'lucide-react';
 
 interface OrgOverview {
@@ -15,8 +15,8 @@ interface OrgOverview {
   totalAttempts: number;
   passRate: number;
   avgScore: number;
-  activityLast30Days: Array<{ date: string; attempts: number }>;
-  activityLast90Days: Array<{ date: string; attempts: number }>;
+  activityLast30Days: { date: string; attempts: number }[];
+  activityLast90Days: { date: string; attempts: number }[];
 }
 interface TestAnalytics {
   totalAttempts: number;
@@ -25,7 +25,7 @@ interface TestAnalytics {
   lowestScore: number;
   passingRate: number;
   averageDuration: number;
-  scoreDistribution: Array<{ range: string; count: number }>;
+  scoreDistribution: { range: string; count: number }[];
 }
 
 export default function AnalyticsPage() {

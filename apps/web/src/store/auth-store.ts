@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User } from '@examforge/shared-types';
+import type { User } from '@examora/shared-types';
 
 interface AuthState {
   user: User | null;
@@ -24,7 +24,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: () => !!get().accessToken && !!get().user,
     }),
     {
-      name: 'examforge-auth',
+      name: 'examora-auth',
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,

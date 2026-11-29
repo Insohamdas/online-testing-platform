@@ -1,11 +1,12 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import 'katex/dist/katex.min.css';
-import { cn } from '@examforge/ui';
+import { cn } from '@examora/ui';
 import { Bold, Italic, Code, List, ListOrdered, Quote, Heading2, Undo, Redo } from 'lucide-react';
 
 interface RichEditorProps {
@@ -17,6 +18,11 @@ interface RichEditorProps {
 }
 
 export function RichEditor({ content, onChange, placeholder, readOnly, className }: RichEditorProps) {
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -25,7 +31,7 @@ export function RichEditor({ content, onChange, placeholder, readOnly, className
     ],
     content: content ?? '',
     editable: !readOnly,
-    onUpdate: ({ editor }) => onChange?.(editor.getHTML()),
+    onUpdate: ({ editor }) => onChangeRef.current?.(editor.getHTML()),
   });
 
   if (readOnly) {

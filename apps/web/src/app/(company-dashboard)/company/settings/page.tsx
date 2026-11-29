@@ -1,7 +1,7 @@
 'use client';
 
 import { useCompanyAuthStore } from '@/store/company-auth-store';
-import { Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 
 export default function CompanySettingsPage() {
   const { admin } = useCompanyAuthStore();

@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main(): Promise<void> {
   console.info('🌱  Starting seed...');
 
-  // ── Company Admin ──────────────────────────────────────────────────────────
+  // Company Admin
   const companyAdminHash = await bcrypt.hash('Company@1234', 12);
   const companyAdmin = await prisma.companyAdmin.upsert({
     where: { email: 'admin@company.demo' },
@@ -20,13 +20,13 @@ async function main(): Promise<void> {
   });
   console.info(`  ✓  Company Admin: ${companyAdmin.email}`);
 
-  // ── Organization ──────────────────────────────────────────────────────────
+  // Organization
   const org = await prisma.organization.upsert({
-    where: { slug: 'demo-examforge' },
+    where: { slug: 'demo-examora' },
     update: {},
     create: {
-      name: 'ExamForge Demo Institute',
-      slug: 'demo-examforge',
+      name: 'Examora Demo Institute',
+      slug: 'demo-examora',
       plan: OrgPlan.PRO,
       status: InstituteStatus.ACTIVE,
       maxTeachers: 10,
@@ -34,21 +34,21 @@ async function main(): Promise<void> {
       onboardedAt: new Date(),
       brandingConfig: {
         primaryColor: '#6366f1',
-        logoUrl: 'https://placehold.co/200x60?text=ExamForge',
+        logoUrl: 'https://placehold.co/200x60?text=Examora',
       },
     },
   });
   console.info(`  ✓  Organization: ${org.name} (${org.id})`);
 
-  // ── Users ──────────────────────────────────────────────────────────────────
+  // Users
   const adminHash = await bcrypt.hash('Admin@1234', 12);
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@examforge.demo' },
+    where: { email: 'admin@examora.demo' },
     update: {},
     create: {
       orgId: org.id,
-      email: 'admin@examforge.demo',
+      email: 'admin@examora.demo',
       passwordHash: adminHash,
       role: UserRole.INSTITUTE_ADMIN,
       profile: { firstName: 'Alice', lastName: 'Admin', avatarUrl: null },
@@ -58,11 +58,11 @@ async function main(): Promise<void> {
   console.info(`  ✓  Institute Admin: ${admin.email}`);
 
   const teacher = await prisma.user.upsert({
-    where: { email: 'teacher@examforge.demo' },
+    where: { email: 'teacher@examora.demo' },
     update: {},
     create: {
       orgId: org.id,
-      email: 'teacher@examforge.demo',
+      email: 'teacher@examora.demo',
       passwordHash: adminHash,
       role: UserRole.TEACHER,
       profile: { firstName: 'Bob', lastName: 'Teacher', avatarUrl: null },
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
   });
   console.info(`  ✓  Teacher: ${teacher.email}`);
 
-  // ── Students ────────────────────────────────────────────────────────────────
+  // Students
   const student1 = await prisma.student.upsert({
     where: { id: 'seed-student-001' },
     update: {},
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
   });
   console.info(`  ✓  Student: ${student2.name} (${student2.rollNumber})`);
 
-  // ── Test ──────────────────────────────────────────────────────────────────
+  // Test
   const test = await prisma.test.upsert({
     where: { id: 'seed-test-001' },
     update: {},
@@ -134,7 +134,7 @@ async function main(): Promise<void> {
   });
   console.info(`  ✓  Test: ${test.title} (Access Code: ${test.accessCode})`);
 
-  // ── Section ────────────────────────────────────────────────────────────────
+  // Section
   const section = await prisma.section.upsert({
     where: { id: 'seed-section-001' },
     update: {},
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
   });
   console.info(`  ✓  Section: ${section.title}`);
 
-  // ── Questions (5 mixed types) ─────────────────────────────────────────────
+  // Questions (5 mixed types)
   const questions = [
     {
       id: 'seed-q-001',
@@ -237,7 +237,7 @@ async function main(): Promise<void> {
         starterCode: '/**\n * @param {string} str\n * @returns {string}\n */\nfunction reverseString(str) {\n  // your code here\n}\n',
         testCases: [
           { id: 'tc1', input: '"hello"', expectedOutput: '"olleh"', isHidden: false },
-          { id: 'tc2', input: '"ExamForge"', expectedOutput: '"egrFomaxE"', isHidden: false },
+          { id: 'tc2', input: '"Examora"', expectedOutput: '"aromaxE"', isHidden: false },
           { id: 'tc3', input: '""', expectedOutput: '""', isHidden: true },
           { id: 'tc4', input: '"a"', expectedOutput: '"a"', isHidden: true },
         ],
@@ -277,8 +277,8 @@ async function main(): Promise<void> {
   console.info('\n✅  Seed complete!');
   console.info('\nDemo credentials:');
   console.info('  Company Admin:    admin@company.demo       / Company@1234');
-  console.info('  Institute Admin:  admin@examforge.demo     / Admin@1234');
-  console.info('  Teacher:          teacher@examforge.demo   / Admin@1234');
+  console.info('  Institute Admin:  admin@examora.demo     / Admin@1234');
+  console.info('  Teacher:          teacher@examora.demo   / Admin@1234');
   console.info('\nLink-based Exam Access:');
   console.info('  Access Code: WEBDEV2024');
   console.info('  Students: charlie@student.demo (DEMO001), diana@student.demo (DEMO002)');

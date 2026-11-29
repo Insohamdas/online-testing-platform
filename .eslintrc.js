@@ -31,6 +31,7 @@ module.exports = {
     'dist/',
     '.next/',
     'node_modules/',
+    'src/generated/',
     '*.js',
     '**/*.config.*',
     '**/*.d.ts',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCompanyDashboard } from '@/hooks/use-company';
-import { Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 import { Building2, Users, FileText, GraduationCap, Activity, BarChart3 } from 'lucide-react';
 
 export default function CompanyDashboardPage() {

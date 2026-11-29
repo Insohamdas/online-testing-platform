@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCompanyAuthStore } from '@/store/company-auth-store';
 import { useCompanyLogout } from '@/hooks/use-company';
-import { Button } from '@examforge/ui';
+import { Button } from '@examora/ui';
 import { LayoutDashboard, Building2, LogOut, Settings } from 'lucide-react';
 
 export default function CompanyDashboardLayout({ children }: { children: React.ReactNode }) {
@@ -32,7 +32,7 @@ export default function CompanyDashboardLayout({ children }: { children: React.R
       {/* Sidebar */}
       <aside className="w-64 bg-slate-800 border-r border-slate-700 flex flex-col">
         <div className="p-4 border-b border-slate-700">
-          <h1 className="text-xl font-bold text-white">ExamForge</h1>
+          <h1 className="text-xl font-bold text-white">Examora</h1>
           <p className="text-xs text-slate-400">Company Portal</p>
         </div>
 

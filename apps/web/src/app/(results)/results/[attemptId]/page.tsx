@@ -3,8 +3,8 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { Button, Badge, Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
-import { cn } from '@examforge/ui';
+import { Button, Badge, Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
+import { cn } from '@examora/ui';
 import { CheckCircle2, XCircle, Clock, ArrowLeft, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -13,10 +13,14 @@ interface GradingResult {
     id: string; totalScore: number; percentage: number; passed: boolean; status: string;
     startedAt: string; submittedAt: string; test: { title: string; passingScore: number };
   };
-  answers: Array<{
+  answers: {
     id: string; questionId: string; response: unknown; isCorrect: boolean | null; marksAwarded: number;
-    question: { questionText: string; marks: number; type: string; explanation: string | null };
-  }>;
+    question: {
+      questionText?: string;
+      content?: { text?: string; htmlContent?: string };
+      marks: number; type: string; explanation: string | null;
+    };
+  }[];
 }
 
 export default function ResultsPage() {
@@ -78,7 +82,16 @@ export default function ResultsPage() {
                   <div className="flex items-start gap-2">
                     <span className="text-xs text-muted-foreground w-5">{idx + 1}.</span>
                     <div className="flex-1">
-                      <div className="prose prose-sm max-w-none text-sm" dangerouslySetInnerHTML={{ __html: ans.question.questionText }} />
+                      <div
+                        className="prose prose-sm max-w-none text-sm"
+                        dangerouslySetInnerHTML={{
+                          __html:
+                            ans.question.content?.htmlContent ??
+                            ans.question.content?.text ??
+                            ans.question.questionText ??
+                            '',
+                        }}
+                      />
                       <div className="flex items-center gap-2 mt-2">
                         {ans.isCorrect === null ? <Badge variant="secondary">Manual review</Badge> :
                           ans.isCorrect ? <Badge variant="success">Correct</Badge> : <Badge variant="destructive">Incorrect</Badge>}

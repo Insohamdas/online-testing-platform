@@ -1,16 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, Send, ArrowLeft, GripVertical, Trash2 } from 'lucide-react';
-import { Button, Badge, Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@examforge/ui';
+import { Plus, Send, ArrowLeft, GripVertical, Trash2, ExternalLink, Copy } from 'lucide-react';
+import { Button, Badge, Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@examora/ui';
 import { useTest, usePublishTest } from '@/hooks/use-tests';
 import { QuestionForm, type QuestionFormData } from '@/components/question-form';
 import { apiClient } from '@/lib/api-client';
-import type { Section, Question } from '@examforge/shared-types';
+import { getApiErrorMessage } from '@/lib/api-error';
+import { buildQuestionPayload } from '@/lib/question-payload';
+import type { Section, Question } from '@examora/shared-types';
 
 export default function EditTestPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,43 +21,45 @@ export default function EditTestPage() {
   const qc = useQueryClient();
   const { data: test, isLoading } = useTest(id);
   const { mutate: publishTest, isPending: isPublishing } = usePublishTest();
-  const [addingQuestion, setAddingQuestion] = useState<string | null>(null); // sectionId
+  const [addingQuestion, setAddingQuestion] = useState<string | null>(null);
   const [addingSection, setAddingSection] = useState(false);
   const [sectionTitle, setSectionTitle] = useState('');
 
   const createSection = useMutation({
-    mutationFn: async () => apiClient.post(`/tests/${id}/sections`, { title: sectionTitle, order: (test?.sections?.length ?? 0) + 1 }),
+    mutationFn: async () => {
+      const title = sectionTitle.trim();
+      if (!title) throw new Error('Section title is required');
+      return apiClient.post(`/tests/${id}/sections`, { title, order: (test?.sections?.length ?? 0) + 1 });
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['tests', id] });
       setSectionTitle('');
       setAddingSection(false);
       toast.success('Section added');
     },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to add section')),
   });
 
   const createQuestion = useMutation({
     mutationFn: async ({ sectionId, data }: { sectionId: string; data: QuestionFormData }) => {
-      const content = buildContent(data);
-      await apiClient.post(`/sections/${sectionId}/questions`, {
-        questionText: data.questionText,
-        type: data.type,
-        marks: data.marks,
-        difficulty: data.difficulty,
-        explanation: data.explanation,
-        tags: data.tags?.split(',').map((t) => t.trim()).filter(Boolean) ?? [],
-        content,
-      });
+      const payload = buildQuestionPayload(data);
+      await apiClient.post(`/sections/${sectionId}/questions`, payload);
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['tests', id] });
       setAddingQuestion(null);
       toast.success('Question added');
     },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to add question')),
   });
 
   const deleteQuestion = useMutation({
     mutationFn: async (questionId: string) => apiClient.delete(`/questions/${questionId}`),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['tests', id] }); toast.success('Deleted'); },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['tests', id] });
+      toast.success('Deleted');
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to delete question')),
   });
 
   if (isLoading) return <div className="h-full flex items-center justify-center"><p className="animate-pulse text-muted-foreground">Loading…</p></div>;
@@ -78,10 +83,35 @@ export default function EditTestPage() {
           </div>
           <p className="text-xs text-muted-foreground">{totalQ} questions · {test.timeLimitMinutes ?? '–'} min</p>
         </div>
-        {!test.isPublished && (
+        {!test.isPublished ? (
           <Button onClick={() => publishTest(id)} isLoading={isPublishing === true} variant="success">
             <Send className="h-4 w-4 mr-2" /> Publish
           </Button>
+        ) : (
+          <div className="flex items-center gap-2">
+            {test.accessCode && (
+              <Badge variant="outline" className="font-mono text-xs px-2.5 py-1">
+                Code: {test.accessCode}
+              </Badge>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const url = `${window.location.origin}/exam/${test.accessCode ?? test.id}`;
+                void navigator.clipboard.writeText(url);
+                toast.success('Exam link copied!');
+              }}
+            >
+              <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy Link
+            </Button>
+            <Link href={`/exam/${test.accessCode ?? test.id}`} target="_blank">
+              <Button type="button" size="sm">
+                <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> Take Test
+              </Button>
+            </Link>
+          </div>
         )}
       </div>
 
@@ -158,20 +188,4 @@ export default function EditTestPage() {
       </Dialog>
     </div>
   );
-}
-
-function buildContent(data: QuestionFormData): Record<string, unknown> {
-  switch (data.type) {
-    case 'MCQ':
-    case 'MSQ': {
-      const options = (data.options ?? []).map((o, i) => ({ id: String(i), text: o.text, isCorrect: o.isCorrect }));
-      return { options, correctOptionIds: options.filter((o) => o.isCorrect).map((o) => o.id) };
-    }
-    case 'TRUE_FALSE': return { correctAnswer: data.correctAnswer };
-    case 'SHORT_ANSWER': return { sampleAnswer: data.sampleAnswer, keywords: [] };
-    case 'ESSAY': return { minWords: 50, maxWords: 1000 };
-    case 'FILL_BLANK': return { blanks: (data.sampleAnswer ?? '').split(',').map((a) => ({ correctAnswers: [a.trim()] })) };
-    case 'CODING': return { starterCode: data.starterCode ?? '', testCases: [], language: [data.codeLanguage ?? 'javascript'] };
-    default: return {};
-  }
 }

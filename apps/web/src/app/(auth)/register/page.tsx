@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Input, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examforge/ui';
+import { Button, Input, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examora/ui';
 import { useRegister } from '@/hooks/use-auth';
 
 const registerSchema = z.object({
@@ -28,16 +28,22 @@ export default function RegisterPage() {
   } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) });
 
   const onSubmit = (d: RegisterForm) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { confirmPassword: _, ...payload } = d;
-    register(payload);
+    const [firstName = '', ...rest] = d.name.trim().split(/\s+/);
+    const lastName = rest.join(' ') || firstName;
+    register({
+      firstName,
+      lastName,
+      orgName: d.orgName.trim(),
+      email: d.email.trim(),
+      password: d.password,
+    });
   };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Create your workspace</CardTitle>
-        <CardDescription>Get started with ExamForge — it&apos;s free</CardDescription>
+        <CardDescription>Get started with Examora — it&apos;s free</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

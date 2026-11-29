@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { Button, Input, Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Button, Input, Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 import { toast } from 'sonner';
-import type { Organization } from '@examforge/shared-types';
+import type { Organization } from '@examora/shared-types';
 
 export default function SettingsPage() {
   const qc = useQueryClient();

@@ -37,9 +37,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
         message = exceptionResponse;
       } else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
         const r = exceptionResponse as Record<string, unknown>;
-        message = (r['message'] as string) ?? exception.message;
-        if (Array.isArray(r['message'])) {
-          errors = r['message'];
+        message = (r.message as string) ?? exception.message;
+        if (Array.isArray(r.message)) {
+          errors = r.message;
           message = 'Validation failed';
         }
       }

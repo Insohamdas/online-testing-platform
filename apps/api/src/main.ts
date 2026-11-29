@@ -10,10 +10,10 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { logger: ['log', 'warn', 'error', 'debug'] });
 
-  // ── WebSockets ──────────────────────────────────────────────
+  // WebSockets
   app.useWebSocketAdapter(new IoAdapter(app));
 
-  // ── Security ────────────────────────────────────────────────
+  // Security
   app.use(
     helmet({
       contentSecurityPolicy: process.env.NODE_ENV === 'production',
@@ -25,14 +25,14 @@ async function bootstrap(): Promise<void> {
     origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-refresh-token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-refresh-token', 'x-exam-session'],
   });
 
-  // ── Global prefix & versioning ──────────────────────────────
+  // Global prefix & versioning
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
-  // ── Global pipes / filters / interceptors ───────────────────
+  // Global pipes / filters / interceptors
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -44,10 +44,10 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new TransformInterceptor());
 
-  // ── Swagger ─────────────────────────────────────────────────
+  // Swagger
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle('ExamForge API')
+      .setTitle('Examora API')
       .setDescription('Multi-tenant online testing platform REST API')
       .setVersion('1.0')
       .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
@@ -60,7 +60,7 @@ async function bootstrap(): Promise<void> {
 
   const port = process.env.PORT ?? 4000;
   await app.listen(port);
-  console.info(`🚀  ExamForge API running on http://localhost:${port}/api`);
+  console.info(`🚀  Examora API running on http://localhost:${port}/api`);
   if (process.env.NODE_ENV !== 'production') {
     console.info(`📖  Swagger docs at http://localhost:${port}/api/docs`);
   }

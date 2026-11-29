@@ -18,7 +18,7 @@ ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_WS_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
-RUN pnpm --filter @examforge/web build
+RUN pnpm --filter @examora/web build
 
 FROM base AS runner
 WORKDIR /app/apps/web

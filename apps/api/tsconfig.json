@@ -16,11 +16,11 @@
     "exactOptionalPropertyTypes": false,
     "noUncheckedIndexedAccess": false,
     "paths": {
-      "@examforge/shared-types": ["../../packages/shared-types/src/index.ts"],
+      "@examora/shared-types": ["../../packages/shared-types/src/index.ts"],
       "@prisma/client": ["./src/generated/prisma"],
       "@prisma/client/*": ["./src/generated/prisma/*"]
     }
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
+  "exclude": ["node_modules", "dist", "test"]
 }

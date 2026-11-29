@@ -69,7 +69,7 @@ export class NotificationsService {
   }) {
     await this.notificationsQueue.add('send-email', {
       to: params.to,
-      subject: `You've been invited to join ${params.orgName} on ExamForge`,
+      subject: `You've been invited to join ${params.orgName} on Examora`,
       template: EmailTemplate.MEMBER_INVITE,
       context: params,
     } as SendEmailJob);

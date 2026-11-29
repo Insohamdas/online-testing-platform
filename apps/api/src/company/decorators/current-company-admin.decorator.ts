@@ -1,4 +1,4 @@
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
 export interface CompanyAdmin {
   id: string;
@@ -8,8 +8,8 @@ export interface CompanyAdmin {
 
 export const CurrentCompanyAdmin = createParamDecorator(
   (data: keyof CompanyAdmin | undefined, ctx: ExecutionContext): CompanyAdmin | string => {
-    const request = ctx.switchToHttp().getRequest();
-    const admin = request.user as CompanyAdmin;
+    const request = ctx.switchToHttp().getRequest<{ user: CompanyAdmin }>();
+    const admin = request.user;
     return data ? admin?.[data] : admin;
   },
 );

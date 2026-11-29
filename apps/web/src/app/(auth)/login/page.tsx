@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button } from '@examforge/ui';
-import { Input } from '@examforge/ui';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examforge/ui';
+import { Button } from '@examora/ui';
+import { Input } from '@examora/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@examora/ui';
 import { useLogin } from '@/hooks/use-auth';
 
 const loginSchema = z.object({

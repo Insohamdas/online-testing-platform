@@ -1,5 +1,5 @@
 {
-  "name": "@examforge/web",
+  "name": "@examora/web",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -10,8 +10,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@examforge/shared-types": "workspace:*",
-    "@examforge/ui": "workspace:*",
+    "@examora/shared-types": "workspace:*",
+    "@examora/ui": "workspace:*",
     "@hookform/resolvers": "^3.3.4",
     "@monaco-editor/react": "^4.6.0",
     "@radix-ui/react-avatar": "^1.0.4",

@@ -15,7 +15,7 @@ import {
   CardTitle,
   Input,
   Badge,
-} from '@examforge/ui';
+} from '@examora/ui';
 import { Plus, Search, Building2, Users, FileText, Ban, CheckCircle } from 'lucide-react';
 
 export default function InstitutesPage() {

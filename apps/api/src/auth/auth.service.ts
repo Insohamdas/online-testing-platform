@@ -76,7 +76,7 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<{ user: User; tokens: AuthTokens }> {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (!user || !user.passwordHash) throw new UnauthorizedException('Invalid credentials');
+    if (!user?.passwordHash) throw new UnauthorizedException('Invalid credentials');
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
@@ -151,11 +151,9 @@ export class AuthService {
 
   private async ensureUniqueSlug(base: string): Promise<string> {
     let slug = base;
-    let suffix = 0;
-    while (true) {
+    for (let suffix = 1; ; suffix++) {
       const existing = await this.prisma.organization.findUnique({ where: { slug } });
       if (!existing) return slug;
-      suffix++;
       slug = `${base}-${suffix}`;
     }
   }

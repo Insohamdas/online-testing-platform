@@ -1,23 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-
-/**
- * Dynamically loads face-api.js models from the CDN and configures detection.
- * Runs face detection every `intervalMs` using the webcam feed.
- * Calls `onEvent` with 'no_face_detected' or 'multiple_faces' when anomalies occur.
- */
+import type * as faceapi from 'face-api.js';
 
 interface UseFaceDetectionOptions {
-  /** Whether face detection is enabled */
   enabled?: boolean;
-  /** Detection interval in milliseconds (default 5000) */
   intervalMs?: number;
-  /** Callback when a proctoring event should be fired */
   onEvent: (type: 'no_face_detected' | 'multiple_faces', data: { faceCount: number }) => void;
 }
 
-type FaceApiModule = typeof import('face-api.js');
+type FaceApiModule = typeof faceapi;
 
 export function useFaceDetection({
   enabled = true,
@@ -116,13 +108,12 @@ export function useFaceDetection({
 
     let cancelled = false;
 
-    (async () => {
+    void (async () => {
       await loadModels();
       if (cancelled) return;
       await startCamera();
       if (cancelled) return;
 
-      // Start detection loop
       intervalRef.current = setInterval(() => {
         void detectFaces();
       }, intervalMs);

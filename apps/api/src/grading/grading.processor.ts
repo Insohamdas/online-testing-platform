@@ -133,11 +133,11 @@ export class GradingProcessor {
 
     if (type === QuestionType.MCQ) {
       // Response: option id string, correctAnswer: array of options with isCorrect
-      const correct = (correctAnswer as Array<{ id: string; isCorrect: boolean }> | null) ?? [];
+      const correct = (correctAnswer as { id: string; isCorrect: boolean }[] | null) ?? [];
       const correctId = correct.find((o) => o.isCorrect)?.id;
       isCorrect = response === correctId;
     } else if (type === QuestionType.MSQ) {
-      const correct = (correctAnswer as Array<{ id: string; isCorrect: boolean }> | null) ?? [];
+      const correct = (correctAnswer as { id: string; isCorrect: boolean }[] | null) ?? [];
       const correctIds = correct.filter((o) => o.isCorrect).map((o) => o.id).sort();
       const responseIds = Array.isArray(response) ? [...response as string[]].sort() : [];
       isCorrect = JSON.stringify(correctIds) === JSON.stringify(responseIds);
@@ -156,9 +156,9 @@ export class GradingProcessor {
   }
 
   private async gradeCoding(
-    response: unknown,
-    content: unknown,
-    marks: number,
+    _response: unknown,
+    _content: unknown,
+    _marks: number,
   ): Promise<{ isCorrect: boolean; marksAwarded: number }> {
     // In production: call Judge0 API or vm2 sandbox
     // For now: placeholder that gives 0 marks (requires manual review)

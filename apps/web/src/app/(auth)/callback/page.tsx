@@ -1,12 +1,20 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/auth-store';
 import { apiClient } from '@/lib/api-client';
-import type { User } from '@examforge/shared-types';
+import type { User } from '@examora/shared-types';
 
-export default function AuthCallbackPage() {
+function CallbackFallback() {
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <p className="text-muted-foreground animate-pulse">Signing you in…</p>
+    </div>
+  );
+}
+
+function AuthCallbackContent() {
   const router = useRouter();
   const params = useSearchParams();
   const { setAuth } = useAuthStore();
@@ -18,19 +26,28 @@ export default function AuthCallbackPage() {
       router.push('/login?error=oauth_failed');
       return;
     }
-    // Fetch user with the new token
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
-    apiClient.get<{ success: boolean; data: User }>('/auth/me')
-      .then(({ data }) => {
+
+    const completeLogin = async () => {
+      try {
+        apiClient.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+        const { data } = await apiClient.get<{ success: boolean; data: User }>('/auth/me');
         setAuth(data.data, accessToken, refreshToken);
         router.push('/dashboard');
-      })
-      .catch(() => router.push('/login?error=oauth_failed'));
+      } catch {
+        router.push('/login?error=oauth_failed');
+      }
+    };
+
+    void completeLogin();
   }, [params, router, setAuth]);
 
+  return <CallbackFallback />;
+}
+
+export default function AuthCallbackPage() {
   return (
-    <div className="flex items-center justify-center h-screen">
-      <p className="text-muted-foreground animate-pulse">Signing you in…</p>
-    </div>
+    <Suspense fallback={<CallbackFallback />}>
+      <AuthCallbackContent />
+    </Suspense>
   );
 }

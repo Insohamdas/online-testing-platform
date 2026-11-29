@@ -8,33 +8,33 @@ import type { SendEmailJob } from './notifications.service';
 const EMAIL_TEMPLATES: Record<string, (ctx: Record<string, unknown>) => string> = {
   'test-invitation': (ctx) => `
     <div style="font-family:sans-serif;max-width:600px;margin:auto">
-      <h1 style="color:#6366f1">ExamForge</h1>
+      <h1 style="color:#6366f1">Examora</h1>
       <h2>You've been invited to take a test</h2>
-      <p>You have been invited to take <strong>${String(ctx['testTitle'])}</strong> by ${String(ctx['orgName'])}.</p>
-      <a href="${String(ctx['testLink'])}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Take Test</a>
-      ${ctx['expiresAt'] ? `<p style="color:#666;margin-top:16px">This link expires on ${new Date(ctx['expiresAt'] as string).toLocaleDateString()}</p>` : ''}
+      <p>You have been invited to take <strong>${String(ctx.testTitle)}</strong> by ${String(ctx.orgName)}.</p>
+      <a href="${String(ctx.testLink)}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Take Test</a>
+      ${ctx.expiresAt ? `<p style="color:#666;margin-top:16px">This link expires on ${new Date(ctx.expiresAt as string).toLocaleDateString()}</p>` : ''}
     </div>`,
   'results-ready': (ctx) => `
     <div style="font-family:sans-serif;max-width:600px;margin:auto">
-      <h1 style="color:#6366f1">ExamForge</h1>
+      <h1 style="color:#6366f1">Examora</h1>
       <h2>Your Results Are Ready</h2>
-      <p>You scored <strong>${String(ctx['score'])}%</strong> on <strong>${String(ctx['testTitle'])}</strong>.</p>
-      <p style="font-size:18px">${ctx['passed'] ? '✅ You <strong>passed</strong>!' : '❌ You did not pass this time.'}</p>
-      <a href="${String(ctx['resultsLink'])}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">View Results</a>
+      <p>You scored <strong>${String(ctx.score)}%</strong> on <strong>${String(ctx.testTitle)}</strong>.</p>
+      <p style="font-size:18px">${ctx.passed ? '✅ You <strong>passed</strong>!' : '❌ You did not pass this time.'}</p>
+      <a href="${String(ctx.resultsLink)}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">View Results</a>
     </div>`,
   'member-invite': (ctx) => `
     <div style="font-family:sans-serif;max-width:600px;margin:auto">
-      <h1 style="color:#6366f1">ExamForge</h1>
-      <h2>You've been invited to join ${String(ctx['orgName'])}</h2>
-      <p>You've been invited as a <strong>${String(ctx['role'])}</strong>.</p>
-      <a href="${String(ctx['inviteLink'])}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Accept Invite</a>
+      <h1 style="color:#6366f1">Examora</h1>
+      <h2>You've been invited to join ${String(ctx.orgName)}</h2>
+      <p>You've been invited as a <strong>${String(ctx.role)}</strong>.</p>
+      <a href="${String(ctx.inviteLink)}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Accept Invite</a>
     </div>`,
   'test-reminder': (ctx) => `
     <div style="font-family:sans-serif;max-width:600px;margin:auto">
-      <h1 style="color:#6366f1">ExamForge</h1>
+      <h1 style="color:#6366f1">Examora</h1>
       <h2>Reminder: Test starts in 1 hour</h2>
-      <p><strong>${String(ctx['testTitle'])}</strong> is starting soon.</p>
-      <a href="${String(ctx['testLink'])}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Open Test</a>
+      <p><strong>${String(ctx.testTitle)}</strong> is starting soon.</p>
+      <a href="${String(ctx.testLink)}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;margin-top:16px">Open Test</a>
     </div>`,
 };
 
@@ -44,7 +44,7 @@ export class NotificationsProcessor {
   private transporter: nodemailer.Transporter | null = null;
 
   constructor(private readonly config: ConfigService) {
-    const smtpHost = config.get('SMTP_HOST');
+    const smtpHost = config.get<string>('SMTP_HOST');
     if (smtpHost) {
       this.transporter = nodemailer.createTransport({
         host: smtpHost,
@@ -70,7 +70,7 @@ export class NotificationsProcessor {
     }
 
     await this.transporter.sendMail({
-      from: this.config.get<string>('EMAIL_FROM') ?? 'ExamForge <noreply@examforge.io>',
+      from: this.config.get<string>('EMAIL_FROM') ?? 'Examora <noreply@examora.io>',
       to,
       subject,
       html,

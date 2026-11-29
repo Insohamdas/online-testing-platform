@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Input } from '@examforge/ui';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@examforge/ui';
+import { Button, Input } from '@examora/ui';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@examora/ui';
 import { RichEditor } from './rich-editor';
 import { Plus, Trash2, CheckCircle } from 'lucide-react';
-import { cn } from '@examforge/ui';
+import { cn } from '@examora/ui';
 
 const QUESTION_TYPES = [
   { value: 'MCQ', label: 'Multiple Choice (Single)' },
@@ -20,11 +19,15 @@ const QUESTION_TYPES = [
   { value: 'CODING', label: 'Coding' },
 ];
 
-const optionSchema = z.object({ text: z.string().min(1), isCorrect: z.boolean() });
+export function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const optionSchema = z.object({ text: z.string(), isCorrect: z.boolean() });
 const questionSchema = z.object({
-  questionText: z.string().min(1, 'Question text is required'),
+  questionText: z.string().refine((val) => stripHtml(val).length > 0, 'Question text is required'),
   type: z.string().min(1),
-  marks: z.coerce.number().positive().default(1),
+  marks: z.coerce.number().min(0.5, 'Marks must be at least 0.5').default(1),
   difficulty: z.string().default('MEDIUM'),
   explanation: z.string().optional(),
   tags: z.string().optional(),
@@ -33,7 +36,30 @@ const questionSchema = z.object({
   sampleAnswer: z.string().optional(),
   starterCode: z.string().optional(),
   codeLanguage: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.type === 'MCQ' || data.type === 'MSQ') {
+    const opts = data.options ?? [];
+    if (opts.length < 2) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'At least 2 options are required', path: ['options'] });
+      return;
+    }
+    if (opts.some((o) => o.text.trim().length === 0)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'All options must have text', path: ['options'] });
+    }
+    if (!opts.some((o) => o.isCorrect)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Mark at least one option as correct', path: ['options'] });
+    }
+  } else if (data.type === 'TRUE_FALSE') {
+    if (data.correctAnswer !== 'true' && data.correctAnswer !== 'false') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Select True or False', path: ['correctAnswer'] });
+    }
+  } else if (data.type === 'FILL_BLANK') {
+    if (!data.sampleAnswer?.trim()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter at least one acceptable answer', path: ['sampleAnswer'] });
+    }
+  }
 });
+
 export type QuestionFormData = z.infer<typeof questionSchema>;
 
 interface QuestionFormProps {
@@ -47,21 +73,24 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
   const { register, control, handleSubmit, watch, setValue, formState: { errors } } = useForm<QuestionFormData>({
     resolver: zodResolver(questionSchema),
     defaultValues: {
-      type: 'MCQ', marks: 1, difficulty: 'MEDIUM',
+      questionText: '',
+      type: 'MCQ',
+      marks: 1,
+      difficulty: 'MEDIUM',
+      codeLanguage: 'javascript',
       options: [{ text: '', isCorrect: false }, { text: '', isCorrect: false }],
       ...defaultValues,
     },
   });
   const { fields, append, remove } = useFieldArray({ control, name: 'options' });
   const qType = watch('type');
-  const [questionHtml, setQuestionHtml] = useState(defaultValues?.questionText ?? '');
 
   return (
-    <form onSubmit={handleSubmit((d) => onSubmit({ ...d, questionText: questionHtml }))} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-3 gap-4">
         <div className="space-y-1">
           <label className="text-sm font-medium">Type</label>
-          <Select value={qType} onValueChange={(v) => setValue('type', v)}>
+          <Select value={qType} onValueChange={(v) => setValue('type', v, { shouldValidate: true })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {QUESTION_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
@@ -70,14 +99,15 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">Marks</label>
-          <Input type="number" {...register('marks')} />
+          <Input type="number" step="0.5" min={0.5} {...register('marks')} />
+          {errors.marks && <p className="text-xs text-destructive">{errors.marks.message}</p>}
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">Difficulty</label>
           <Select value={watch('difficulty')} onValueChange={(v) => setValue('difficulty', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {['EASY','MEDIUM','HARD'].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+              {['EASY', 'MEDIUM', 'HARD'].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -85,7 +115,17 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
 
       <div className="space-y-1">
         <label className="text-sm font-medium">Question *</label>
-        <RichEditor content={questionHtml} onChange={setQuestionHtml} placeholder="Type your question..." />
+        <Controller
+          name="questionText"
+          control={control}
+          render={({ field }) => (
+            <RichEditor
+              content={field.value}
+              onChange={field.onChange}
+              placeholder="Type your question..."
+            />
+          )}
+        />
         {errors.questionText && <p className="text-xs text-destructive">{errors.questionText.message}</p>}
       </div>
 
@@ -99,9 +139,9 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
                 type="button"
                 onClick={() => {
                   if (qType === 'MCQ') {
-                    fields.forEach((_, i) => setValue(`options.${i}.isCorrect`, i === idx));
+                    fields.forEach((_, i) => setValue(`options.${i}.isCorrect`, i === idx, { shouldValidate: true }));
                   } else {
-                    setValue(`options.${idx}.isCorrect`, !watch(`options.${idx}.isCorrect`));
+                    setValue(`options.${idx}.isCorrect`, !watch(`options.${idx}.isCorrect`), { shouldValidate: true });
                   }
                 }}
                 className={cn(
@@ -119,6 +159,8 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
               )}
             </div>
           ))}
+          {errors.options?.root?.message && <p className="text-xs text-destructive">{errors.options.root.message}</p>}
+          {typeof errors.options?.message === 'string' && <p className="text-xs text-destructive">{errors.options.message}</p>}
           <Button type="button" variant="outline" size="sm" onClick={() => append({ text: '', isCorrect: false })}>
             <Plus className="h-3 w-3 mr-1" /> Add Option
           </Button>
@@ -128,22 +170,24 @@ export function QuestionForm({ onSubmit, onCancel, defaultValues, isPending }: Q
       {/* True/False */}
       {qType === 'TRUE_FALSE' && (
         <div className="space-y-1">
-          <label className="text-sm font-medium">Correct Answer</label>
-          <Select value={watch('correctAnswer') ?? ''} onValueChange={(v) => setValue('correctAnswer', v)}>
+          <label className="text-sm font-medium">Correct Answer *</label>
+          <Select value={watch('correctAnswer') ?? ''} onValueChange={(v) => setValue('correctAnswer', v, { shouldValidate: true })}>
             <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
             <SelectContent>
               <SelectItem value="true">True</SelectItem>
               <SelectItem value="false">False</SelectItem>
             </SelectContent>
           </Select>
+          {errors.correctAnswer && <p className="text-xs text-destructive">{errors.correctAnswer.message}</p>}
         </div>
       )}
 
       {/* Short Answer / Fill */}
       {(qType === 'SHORT_ANSWER' || qType === 'FILL_BLANK') && (
         <div className="space-y-1">
-          <label className="text-sm font-medium">Sample / Correct Answer</label>
+          <label className="text-sm font-medium">Sample / Correct Answer{qType === 'FILL_BLANK' ? ' *' : ''}</label>
           <Input {...register('sampleAnswer')} placeholder="Acceptable answer(s), comma-separated" />
+          {errors.sampleAnswer && <p className="text-xs text-destructive">{errors.sampleAnswer.message}</p>}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 'use client';
 
-import axios from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { useCompanyAuthStore } from '@/store/company-auth-store';
 
 export const companyApiClient = axios.create({
@@ -9,22 +9,20 @@ export const companyApiClient = axios.create({
   withCredentials: true,
 });
 
-// Request interceptor: attach company admin token
 companyApiClient.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
     const token = useCompanyAuthStore.getState().accessToken;
-    if (token) config.headers['Authorization'] = `Bearer ${token}`;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
 
-// Response interceptor: handle 401
 companyApiClient.interceptors.response.use(
   (res) => res,
-  async (error) => {
+  async (error: AxiosError) => {
     if (error.response?.status === 401) {
       useCompanyAuthStore.getState().logout();
-      window.location.href = '/company/login';
+      if (typeof window !== 'undefined') window.location.href = '/company/login';
     }
     return Promise.reject(error);
   },

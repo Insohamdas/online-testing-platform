@@ -21,8 +21,8 @@ export class TransformInterceptor<T> implements NestInterceptor<T, ApiResponse<T
         if (
           data !== null &&
           typeof data === 'object' &&
-          'success' in (data as object) &&
-          'data' in (data as object)
+          'success' in (data) &&
+          'data' in (data)
         ) {
           return data as ApiResponse<T>;
         }

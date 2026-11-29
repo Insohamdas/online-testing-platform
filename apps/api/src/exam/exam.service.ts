@@ -33,7 +33,7 @@ export class ExamService {
   async getTestByAccessCode(accessCode: string) {
     const test = await this.prisma.test.findFirst({
       where: {
-        accessCode,
+        OR: [{ accessCode }, { id: accessCode }],
         isPublished: true,
         isDeleted: false,
       },
@@ -88,7 +88,7 @@ export class ExamService {
   async registerAndStart(accessCode: string, dto: RegisterStudentDto) {
     const test = await this.prisma.test.findFirst({
       where: {
-        accessCode,
+        OR: [{ accessCode }, { id: accessCode }],
         isPublished: true,
         isDeleted: false,
       },
@@ -152,21 +152,7 @@ export class ExamService {
       });
     }
 
-    // Check existing attempts
-    const existingAttempts = await this.prisma.attempt.count({
-      where: {
-        testId: test.id,
-        studentId: student.id,
-      },
-    });
-
-    if (existingAttempts >= test.maxAttempts) {
-      throw new BadRequestException(
-        `Maximum attempts (${test.maxAttempts}) reached for this test`,
-      );
-    }
-
-    // Check for in-progress attempt
+    // Check for in-progress attempt first so refreshing resumes cleanly
     const inProgressAttempt = await this.prisma.attempt.findFirst({
       where: {
         testId: test.id,
@@ -181,6 +167,19 @@ export class ExamService {
       // Resume existing attempt
       attempt = inProgressAttempt;
     } else {
+      const existingAttempts = await this.prisma.attempt.count({
+        where: {
+          testId: test.id,
+          studentId: student.id,
+        },
+      });
+
+      if (existingAttempts >= test.maxAttempts) {
+        throw new BadRequestException(
+          `Maximum attempts (${test.maxAttempts}) reached for this test`,
+        );
+      }
+
       // Create new attempt
       attempt = await this.prisma.attempt.create({
         data: {
@@ -216,7 +215,12 @@ export class ExamService {
         sectionTitle: section.title,
         type: q.type,
         content: q.content,
-        options: q.options,
+        options: Array.isArray(q.options)
+          ? (q.options as { id?: string; text?: string }[]).map((opt, idx) => ({
+              id: opt?.id ?? `o${idx + 1}`,
+              text: opt?.text ?? '',
+            }))
+          : q.options,
         marks: q.marks,
         order: q.order,
         mediaUrls: q.mediaUrls,
@@ -309,7 +313,7 @@ export class ExamService {
   /**
    * Submit the attempt (requires session token)
    */
-  async submitAttempt(session: StudentSession, dto?: SubmitAttemptDto) {
+  async submitAttempt(session: StudentSession, _dto?: SubmitAttemptDto) {
     const attempt = await this.prisma.attempt.findFirst({
       where: {
         id: session.attemptId,
@@ -425,7 +429,7 @@ export class ExamService {
     const result = [...array];
     for (let i = result.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j]!, result[i]!];
+      [result[i], result[j]] = [result[j], result[i]];
     }
     return result;
   }

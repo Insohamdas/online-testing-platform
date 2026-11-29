@@ -65,7 +65,7 @@ export class ProctoringGateway implements OnGatewayConnection, OnGatewayDisconne
   @SubscribeMessage('proctor-event')
   async handleProctorEvent(
     @MessageBody() data: { attemptId: string; studentId: string; type: string; eventData?: unknown },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() _client: Socket,
   ): Promise<void> {
     const attempt = await this.prisma.attempt.findFirst({
       where: { id: data.attemptId, studentId: data.studentId },

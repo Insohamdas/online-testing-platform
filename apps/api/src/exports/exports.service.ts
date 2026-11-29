@@ -11,9 +11,7 @@ export class ExportsService {
     private readonly prisma: PrismaService,
   ) {}
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Excel Export
-  // ─────────────────────────────────────────────────────────────────────────
 
   async exportResultsExcel(testId: string, orgId: string, requestedBy: string) {
     // Verify test exists
@@ -52,9 +50,7 @@ export class ExportsService {
     };
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // PDF Export
-  // ─────────────────────────────────────────────────────────────────────────
 
   async exportResultsPdf(testId: string, orgId: string, requestedBy: string) {
     const test = await this.prisma.test.findFirst({
@@ -90,9 +86,7 @@ export class ExportsService {
     };
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Certificate Generation
-  // ─────────────────────────────────────────────────────────────────────────
 
   async generateCertificate(attemptId: string, orgId: string, requestedBy: string) {
     const attempt = await this.prisma.attempt.findFirst({
@@ -149,9 +143,7 @@ export class ExportsService {
     };
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Status & List
-  // ─────────────────────────────────────────────────────────────────────────
 
   async getExportStatus(exportId: string, orgId: string) {
     const exportRecord = await this.prisma.export.findFirst({
@@ -187,9 +179,7 @@ export class ExportsService {
     });
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   // Certificate Verification
-  // ─────────────────────────────────────────────────────────────────────────
 
   async verifyCertificate(attemptId: string) {
     const certificate = await this.prisma.certificate.findUnique({

@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle, XCircle, Award, Calendar, Building2, User, Trophy, Loader2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@examforge/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@examora/ui';
 
 interface CertificateVerification {
   valid: boolean;
@@ -24,7 +24,7 @@ export default function VerifyCertificatePage() {
   const { data, isLoading, error } = useQuery<CertificateVerification>({
     queryKey: ['certificate', 'verify', attemptId],
     queryFn: async () => {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/v1/verify/${attemptId}`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1'}/verify/${attemptId}`);
       if (!res.ok) throw new Error('Failed to verify certificate');
       return res.json();
     },
@@ -60,7 +60,7 @@ export default function VerifyCertificatePage() {
           <CardContent className="pt-6 text-center">
             <XCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
             <h2 className="text-xl font-semibold text-gray-900 mb-2">Invalid Certificate</h2>
-            <p className="text-gray-600">{data?.message || 'No certificate found for this attempt.'}</p>
+            <p className="text-gray-600">{data?.message ?? 'No certificate found for this attempt.'}</p>
           </CardContent>
         </Card>
       </div>
@@ -75,7 +75,7 @@ export default function VerifyCertificatePage() {
             <CheckCircle className="h-12 w-12" />
           </div>
           <CardTitle className="text-2xl">Certificate Verified</CardTitle>
-          <p className="text-indigo-100 text-sm mt-1">This is an authentic certificate issued by ExamForge</p>
+          <p className="text-indigo-100 text-sm mt-1">This is an authentic certificate issued by Examora</p>
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
           {/* Certificate Number */}
@@ -86,9 +86,9 @@ export default function VerifyCertificatePage() {
 
           {/* Details Grid */}
           <div className="grid gap-4">
-            <DetailRow icon={User} label="Awarded To" value={data.candidate || 'Unknown'} />
-            <DetailRow icon={Award} label="For Completing" value={data.testTitle || 'Unknown Test'} />
-            <DetailRow icon={Building2} label="Issued By" value={data.organization || 'Unknown Organization'} />
+            <DetailRow icon={User} label="Awarded To" value={data.candidate ?? 'Unknown'} />
+            <DetailRow icon={Award} label="For Completing" value={data.testTitle ?? 'Unknown Test'} />
+            <DetailRow icon={Building2} label="Issued By" value={data.organization ?? 'Unknown Organization'} />
             <DetailRow icon={Trophy} label="Score Achieved" value={`${data.score?.toFixed(1) ?? 0}%`} highlight />
             <DetailRow
               icon={Calendar}
@@ -110,7 +110,7 @@ export default function VerifyCertificatePage() {
               href="/"
               className="text-indigo-600 hover:text-indigo-700 text-sm font-medium mt-2 inline-block"
             >
-              Learn more about ExamForge →
+              Learn more about Examora →
             </a>
           </div>
         </CardContent>

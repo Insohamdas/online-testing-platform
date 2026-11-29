@@ -9,7 +9,7 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiHeader } from '@nestjs/swagger';
 import { Public } from '../common/decorators/public.decorator';
 import { ExamService } from './exam.service';
 import { RegisterStudentDto, SaveAnswerDto, SubmitAttemptDto, SaveEventDto } from './dto/exam.dto';
@@ -18,6 +18,21 @@ import { RegisterStudentDto, SaveAnswerDto, SubmitAttemptDto, SaveEventDto } fro
 @Controller({ path: 'exam', version: '1' })
 export class ExamController {
   constructor(private readonly examService: ExamService) {}
+
+  /**
+   * Get attempt status (requires session token)
+   */
+  @Public()
+  @Get('status')
+  @ApiOperation({ summary: 'Get current attempt status and results' })
+  @ApiHeader({ name: 'x-exam-session', description: 'Student session token' })
+  getStatus(@Headers('x-exam-session') sessionToken: string) {
+    if (!sessionToken) {
+      throw new UnauthorizedException('Session token required');
+    }
+    const session = this.examService.validateSession(sessionToken);
+    return this.examService.getAttemptStatus(session);
+  }
 
   /**
    * Get test info by access code (public)
@@ -97,20 +112,5 @@ export class ExamController {
     }
     const session = this.examService.validateSession(sessionToken);
     return this.examService.saveEvent(session, dto);
-  }
-
-  /**
-   * Get attempt status (requires session token)
-   */
-  @Public()
-  @Get('status')
-  @ApiOperation({ summary: 'Get current attempt status and results' })
-  @ApiHeader({ name: 'x-exam-session', description: 'Student session token' })
-  getStatus(@Headers('x-exam-session') sessionToken: string) {
-    if (!sessionToken) {
-      throw new UnauthorizedException('Session token required');
-    }
-    const session = this.examService.validateSession(sessionToken);
-    return this.examService.getAttemptStatus(session);
   }
 }

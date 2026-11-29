@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button, Input, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@examforge/ui';
+import { Button, Input, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@examora/ui';
 import { apiClient } from '@/lib/api-client';
 import { toast } from 'sonner';
 
