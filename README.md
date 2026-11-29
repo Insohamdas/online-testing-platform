@@ -86,7 +86,6 @@ Examora is a multi-tenant online assessment and proctoring platform built with *
 │   └── ui/                             # Shared Radix + Tailwind components (Button, Card, Dialog, etc.)
 ├── nginx/
 │   └── nginx.conf                      # Reverse proxy routing web, API & WebSockets
-├── .github/workflows/ci.yml            # CI pipeline (lint, type-check, API tests, builds)
 ├── .env.example                        # Root environment variable template
 ├── .eslintrc.js                        # Shared strict TypeScript ESLint configuration
 ├── docker-compose.yml                  # Full-stack local/container orchestration
